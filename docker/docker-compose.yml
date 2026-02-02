@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # AI Development System
+  ai-dev-system:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: ai-dev-system
+    volumes:
+      - ../src:/app/src
+      - ../config:/app/config
+      - ../target_projects:/app/target_projects
+      - ../logs:/app/logs
+      - ../workspace:/app/workspace
+      - ~/.m2:/root/.m2  # Maven cache
+    environment:
+      # LLM Configuration (set in .env file)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - DEFAULT_LLM_PROVIDER=${DEFAULT_LLM_PROVIDER:-openai}
+      
+      # Project Configuration
+      - TARGET_PROJECT_PATH=/app/target_projects/sample-webapp
+      - WORKSPACE_PATH=/app/workspace
+      
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ENABLE_RICH_CONSOLE=true
+      
+      # Agent Configuration
+      - MAX_ITERATIONS=10
+      - ENABLE_MEMORY=true
+      - ENABLE_DISCUSSION=true
+      
+      # Human-in-the-Loop
+      - REQUIRE_HUMAN_APPROVAL_ANALYSIS=true
+      - REQUIRE_HUMAN_APPROVAL_CODE_REVIEW=true
+      - REQUIRE_HUMAN_APPROVAL_COMMIT=true
+    ports:
+      - "9090:9090"  # Metrics port
+    stdin_open: true
+    tty: true
+    networks:
+      - ai-dev-network
+    command: /bin/bash
+
+  # Sample SpringBoot Application
+  sample-webapp:
+    image: openjdk:17-slim
+    container_name: sample-webapp
+    volumes:
+      - ../target_projects/sample-webapp:/app
+    working_dir: /app
+    ports:
+      - "8080:8080"
+    command: >
+      sh -c "
+      if [ -x ./mvnw ]; then
+        ./mvnw spring-boot:run
+      else
+        echo 'Maven wrapper not found. Build the project first.'
+        tail -f /dev/null
+      fi
+      "
+    networks:
+      - ai-dev-network
+    depends_on:
+      - ai-dev-system
+
+  # Git Server (Gitea) - Optional for testing Git operations
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__database__DB_TYPE=sqlite3
+      - GITEA__server__ROOT_URL=http://localhost:3000
+    restart: unless-stopped
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    networks:
+      - ai-dev-network
+    profiles:
+      - with-git-server
+
+  # PostgreSQL - Alternative database for SpringBoot projects
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - ai-dev-network
+    profiles:
+      - with-postgres
+
+networks:
+  ai-dev-network:
+    driver: bridge
+
+volumes:
+  gitea-data:
+  postgres-data:

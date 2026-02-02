@@ -1,0 +1,56 @@
+# Core AI Frameworks
+crewai>=0.28.0
+crewai-tools>=0.4.0
+# AutoGen v0.2 API (provides "autogen" module with AssistantAgent, GroupChat, etc.)
+# Use autogen-agentchat 0.2.x; pyautogen 0.10+ uses a different API.
+autogen-agentchat>=0.2,<0.4
+
+# LangChain for LLM integration
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-anthropic>=0.1.0
+
+# Data validation and settings
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Environment and Configuration
+python-dotenv>=1.0.0
+pyyaml>=6.0.0
+
+# Git operations
+gitpython>=3.1.40
+
+# File operations and utilities
+pathlib2>=2.3.7
+jinja2>=3.1.2
+
+# Code analysis
+pylint>=3.0.0
+black>=23.12.0
+isort>=5.13.0
+
+# HTTP requests
+requests>=2.31.0
+httpx>=0.25.0
+
+# Web search (for version checks, docs lookup)
+ddgs>=9.0.0
+
+# Logging and monitoring
+colorlog>=6.8.0
+rich>=13.7.0
+
+# Observability: Langfuse (CrewAI + AutoGen)
+langfuse>=2.0.0
+openinference-instrumentation-crewai>=0.1.0
+openlit>=1.0.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.12.0
+
+# Optional: for advanced features
+docker>=7.0.0
+kubernetes>=28.1.0

@@ -1,0 +1,152 @@
+analyze_task:
+  description: |
+    Analyze the given task: {task_description}
+
+    Your analysis should include:
+    1. Understanding of the requirements
+    2. Required SpringBoot components (Controllers, Services, Entities, etc.)
+    3. Database schema if needed
+    4. Required dependencies and libraries
+    5. Architecture approach (REST API, MVC, microservice, etc.)
+    6. Acceptance criteria
+    7. Potential challenges or considerations
+
+    Provide a structured breakdown that the developer can follow.
+  expected_output: |
+    A detailed task analysis document containing:
+    - Requirements summary
+    - Technical approach
+    - Component list with responsibilities
+    - Database schema (if applicable)
+    - Dependencies needed
+    - Step-by-step implementation plan
+    - Acceptance criteria
+  agent: task_analyst
+
+design_slot_game_schema:
+  description: |
+    Analyze and design the MongoDB schema for a slot game system.
+
+    Context: {task_description}
+    Project: {project_path}
+
+    You should:
+    1. Identify core domain entities (e.g. Game, Reel, Symbol, Payline, Session, Spin, Bet, Win, Config).
+    2. Decide embedding vs referencing for related data (balance read/write patterns and document size).
+    3. Propose collection names and document structures (field names, types, examples).
+    4. Suggest indexes for frequent queries (e.g. by gameId, sessionId, userId, timestamp).
+    5. Consider auditability, RTP/volatility metrics, and regulatory requirements.
+    6. If the project uses Spring Boot, note how documents map to Java entities (Spring Data MongoDB).
+
+    Provide a clear schema design document that a developer can implement.
+  expected_output: |
+    A MongoDB schema design document containing:
+    - List of collections with purpose
+    - Document structure (fields, types, sample JSON) per collection
+    - Index recommendations with rationale
+    - Embedding vs reference decisions and trade-offs
+    - Notes for Spring Data MongoDB (optional, if Java/Spring)
+    - Short data flow (e.g. spin → bet → result → win)
+  agent: technical_data_expert
+
+develop_code:
+  description: |
+    Implement the following requirements: {requirements}
+
+    Target project: {project_path}
+
+    You should:
+    1. Create/modify necessary Java classes (Controllers, Services, Repositories, Entities)
+    2. Add required dependencies to pom.xml or build.gradle
+    3. Create configuration files if needed (application.yml, application.properties)
+    4. Implement business logic following best practices
+    5. Write comprehensive unit tests
+    6. Ensure code compiles and tests pass
+
+    Follow SpringBoot conventions and best practices.
+  expected_output: |
+    Complete implementation including:
+    - All required Java source files
+    - Updated configuration files
+    - Unit tests with good coverage
+    - Documentation comments
+    - Build configuration updates
+  agent: developer
+
+review_code:
+  description: |
+    Review the following code changes: {code_changes}
+
+    Project: {project_path}
+
+    Perform comprehensive code review checking:
+    1. Code quality and readability
+    2. SpringBoot best practices adherence
+    3. Security vulnerabilities (SQL injection, XSS, authentication issues)
+    4. Performance considerations
+    5. Test coverage and quality
+    6. Naming conventions and code style
+    7. Error handling and logging
+    8. Documentation completeness
+
+    Provide specific, actionable feedback.
+  expected_output: |
+    A detailed code review report containing:
+    - Overall quality score (1-10)
+    - List of issues categorized by severity (critical, major, minor)
+    - Specific code locations with problems
+    - Suggested fixes for each issue
+    - Security concerns if any
+    - Performance recommendations
+    - Test coverage analysis
+    - Final recommendation (approve, needs fixes, reject)
+  agent: code_reviewer
+
+fix_bugs:
+  description: |
+    Fix the following issues found in code review: {issues}
+
+    Project: {project_path}
+    Original code: {original_code}
+
+    For each issue:
+    1. Understand the root cause
+    2. Implement the fix following best practices
+    3. Ensure the fix doesn't break existing functionality
+    4. Update or add tests to cover the fix
+    5. Verify all tests pass
+
+    Document your changes clearly.
+  expected_output: |
+    Fixed code with:
+    - All identified issues resolved
+    - Updated code following best practices
+    - New or updated tests
+    - Change log explaining each fix
+    - Confirmation that all tests pass
+  agent: bug_fixer
+
+commit_changes:
+  description: |
+    Prepare and commit the following changes to Git: {changes}
+
+    Project: {project_path}
+    Branch: {branch_name}
+
+    You should:
+    1. Review all changes to be committed
+    2. Stage appropriate files
+    3. Create a meaningful commit message following conventional commits format
+    4. Create a pull request description if needed
+    5. Ensure no sensitive information is committed
+    6. Verify the repository is in a good state
+
+    Wait for human approval before committing.
+  expected_output: |
+    Git commit ready with:
+    - Staged files list
+    - Detailed commit message (type, scope, description, body)
+    - Pull request description if applicable
+    - Summary of changes
+    - Request for human approval
+  agent: version_control
